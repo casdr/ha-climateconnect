@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.switch import SwitchEntity
 
+from .api import DeviceMode
 from .entity import ClimateConnectEntity, async_add_boiler_entities
 from .vacation import async_set_vacation
 
@@ -16,6 +17,9 @@ if TYPE_CHECKING:
     from .coordinator import ClimateConnectConfigEntry, ClimateConnectCoordinator
 
 PARALLEL_UPDATES = 1
+
+# Modes sent again after a boost; Holiday belongs to vacation mode and its period.
+RESUMED_MODES = (DeviceMode.SMART_CONTROL, DeviceMode.SCHEDULE, DeviceMode.CONTINUOUS)
 
 
 async def async_setup_entry(
@@ -59,11 +63,26 @@ class ClimateConnectBoostSwitch(ClimateConnectEntity, SwitchEntity):
         )
 
     async def async_turn_off(self, **_kwargs: Any) -> None:
-        """Stop boosting."""
+        """Stop boosting, and send the mode again so the boiler resumes it.
+
+        After a boost is stopped the boiler can stay idle while still reporting
+        its mode, until the mode is sent again.
+        """
         await self.async_write_and_hold(
             self.coordinator.client.async_set_boost(self._serial, active=False),
             boost=False,
         )
+        boiler = self.boiler
+        if boiler is None:
+            return
+        mode = boiler.status.device_mode or boiler.mode.mode
+        if mode not in RESUMED_MODES:
+            return
+        # Continuous needs a setpoint the boiler reported; without one the mode is
+        # not sent again, as the boost itself has already stopped.
+        if mode is DeviceMode.CONTINUOUS and boiler.mode.temperature is None:
+            return
+        await self.async_set_mode(mode)
 
 
 class ClimateConnectVacationSwitch(ClimateConnectEntity, SwitchEntity):
