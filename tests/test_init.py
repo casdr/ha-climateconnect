@@ -179,7 +179,7 @@ async def test_setpoint(
 async def test_boost(
     hass: HomeAssistant, config_entry: MockConfigEntry, client: FakeClient
 ) -> None:
-    """The boost switch starts and stops boosting."""
+    """The boost switch starts and stops boosting, then sends the mode again."""
     await setup(hass, config_entry)
     boost = entity_id(hass, "switch", "boost")
     await hass.services.async_call(
@@ -188,7 +188,49 @@ async def test_boost(
     await hass.services.async_call(
         "switch", "turn_off", {"entity_id": boost}, blocking=True
     )
-    assert [call[2] for call in client.calls] == [{"active": True}, {"active": False}]
+    assert client.calls == [
+        ("set_boost", (SERIAL,), {"active": True}),
+        ("set_boost", (SERIAL,), {"active": False}),
+        (
+            "set_device_mode",
+            (SERIAL, DeviceMode.CONTINUOUS),
+            {"temperature": 75.0, "schedule": None},
+        ),
+    ]
+
+
+async def test_boost_off_in_holiday_mode(
+    hass: HomeAssistant, config_entry: MockConfigEntry, client: FakeClient
+) -> None:
+    """Stopping a boost in Holiday mode does not send the mode again."""
+    client.status = DeviceStatus.from_api(
+        load_json("device_status.json")["result"] | {"deviceMode": "Holiday"}
+    )
+    await setup(hass, config_entry)
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": entity_id(hass, "switch", "boost")},
+        blocking=True,
+    )
+    assert client.calls == [("set_boost", (SERIAL,), {"active": False})]
+
+
+async def test_boost_off_in_continuous_without_setpoint(
+    hass: HomeAssistant, config_entry: MockConfigEntry, client: FakeClient
+) -> None:
+    """Stopping a boost in Continuous mode without a known setpoint sends no mode."""
+    client.mode = type(client.mode)(
+        mode=DeviceMode.CONTINUOUS, temperature=None, schedule={}
+    )
+    await setup(hass, config_entry)
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": entity_id(hass, "switch", "boost")},
+        blocking=True,
+    )
+    assert client.calls == [("set_boost", (SERIAL,), {"active": False})]
 
 
 async def test_vacation(
