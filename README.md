@@ -77,9 +77,10 @@ data:
 
 ### HACS
 
-1. In HACS, open **⋮ → Custom repositories** and add
-   `https://github.com/casdr/ha-climateconnect` as an **Integration**.
-2. Install **Itho Daalderop ClimateConnect** and restart Home Assistant.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=casdr&repository=ha-climateconnect&category=integration)
+
+1. In HACS, search for **Itho Daalderop ClimateConnect** and download it.
+2. Restart Home Assistant.
 
 ### Manual
 
