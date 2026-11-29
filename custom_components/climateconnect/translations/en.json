@@ -265,6 +265,9 @@
     },
     "setpoint_unknown": {
       "message": "The boiler has not reported a setpoint. Set the water temperature on {entity_id}; that selects Continuous mode."
+    },
+    "setpoint_invalid": {
+      "message": "{value} °C is not a setpoint the boiler offers. Choose one of {setpoints} °C."
     }
   },
   "issues": {

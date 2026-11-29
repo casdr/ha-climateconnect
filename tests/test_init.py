@@ -176,6 +176,23 @@ async def test_setpoint(
     )
 
 
+async def test_setpoint_not_offered(
+    hass: HomeAssistant, config_entry: MockConfigEntry, client: FakeClient
+) -> None:
+    """A setpoint between the offered steps is refused without a call."""
+    await setup(hass, config_entry)
+    calls = len(client.calls)
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            "number",
+            "set_value",
+            {"entity_id": entity_id(hass, "number", "setpoint"), "value": 62},
+            blocking=True,
+        )
+    assert err.value.translation_key == "setpoint_invalid"
+    assert len(client.calls) == calls
+
+
 async def test_boost(
     hass: HomeAssistant, config_entry: MockConfigEntry, client: FakeClient
 ) -> None:

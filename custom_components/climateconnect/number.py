@@ -10,9 +10,10 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.const import UnitOfTemperature
+from homeassistant.exceptions import ServiceValidationError
 
 from .api import DeviceMode
-from .const import MAX_TEMPERATURE, MIN_TEMPERATURE
+from .const import DOMAIN, SETPOINTS
 from .entity import ClimateConnectEntity, async_add_boiler_entities
 
 if TYPE_CHECKING:
@@ -45,9 +46,9 @@ class ClimateConnectSetpoint(ClimateConnectEntity, NumberEntity):
     _attr_translation_key = "setpoint"
     _attr_device_class = NumberDeviceClass.TEMPERATURE
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-    _attr_native_min_value = MIN_TEMPERATURE
-    _attr_native_max_value = MAX_TEMPERATURE
-    _attr_native_step = 1
+    _attr_native_min_value = min(SETPOINTS)
+    _attr_native_max_value = max(SETPOINTS)
+    _attr_native_step = 5
     _attr_mode = NumberMode.BOX
 
     def __init__(self, coordinator: ClimateConnectCoordinator, serial: str) -> None:
@@ -62,6 +63,15 @@ class ClimateConnectSetpoint(ClimateConnectEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Set the setpoint; the boiler switches to Continuous mode."""
+        if value not in SETPOINTS:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="setpoint_invalid",
+                translation_placeholders={
+                    "value": f"{value:g}",
+                    "setpoints": ", ".join(str(s) for s in SETPOINTS),
+                },
+            )
         await self.async_write_and_hold(
             self.coordinator.client.async_set_device_mode(
                 self._serial, DeviceMode.CONTINUOUS, temperature=value

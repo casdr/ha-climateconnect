@@ -13,7 +13,7 @@ Per boiler:
 | Entity | What it does |
 | --- | --- |
 | **Mode** (select) | Smart control, Schedule, Continuous or Holiday. Switching keeps the boiler's setpoint and weekly schedule. |
-| **Setpoint** (number) | Water temperature in Continuous mode. Setting it selects Continuous mode. |
+| **Setpoint** (number) | Water temperature in Continuous mode: 55, 60, 65, 70 or 75 °C, as in the app. Setting it selects Continuous mode. |
 | **Boost** (switch) | Heat the boiler now. |
 | **Vacation mode** (switch) | Turns vacation mode on or off for the period set below. |
 | **Vacation start / end** (date-time) | The vacation period. A start after the current end moves the end a week later. |

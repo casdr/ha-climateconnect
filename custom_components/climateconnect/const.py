@@ -31,6 +31,8 @@ MAX_BACKOFF: Final = timedelta(minutes=30)
 # are not known; it was seen sending 65 and 75 degrees.
 MIN_TEMPERATURE: Final = 40
 MAX_TEMPERATURE: Final = 80
+# Setpoints the app offers for Continuous mode.
+SETPOINTS: Final = (55, 60, 65, 70, 75)
 
 WEEKDAYS: Final = (
     "monday",

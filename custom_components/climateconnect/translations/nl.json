@@ -265,6 +265,9 @@
     },
     "setpoint_unknown": {
       "message": "De boiler heeft geen insteltemperatuur doorgegeven. Stel de watertemperatuur in op {entity_id}; dat kiest de modus Continu."
+    },
+    "setpoint_invalid": {
+      "message": "{value} °C is geen insteltemperatuur die de boiler aanbiedt. Kies uit {setpoints} °C."
     }
   },
   "issues": {
