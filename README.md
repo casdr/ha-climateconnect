@@ -39,7 +39,7 @@ devices**. The service's days start at 00:00 UTC, so each day shows up at 01:00
 
 ### Actions
 
-- **`climateconnect.set_schedule`**: replaces the weekly schedule and switches the
+- **`climateconnect.set_schedule`**: replaces the weekly schedule (55, 60, 65, 70 or 75 °C per switch moment) and switches the
   boiler to Schedule mode.
 - **`climateconnect.get_schedule`**: returns the mode and schedule in the same
   format.

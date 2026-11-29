@@ -21,11 +21,10 @@ from homeassistant.util import dt as dt_util
 from .api import DeviceMode
 from .const import (
     DOMAIN,
-    MAX_TEMPERATURE,
-    MIN_TEMPERATURE,
     SERVICE_GET_SCHEDULE,
     SERVICE_SET_SCHEDULE,
     SERVICE_SET_TARIFF,
+    SETPOINTS,
     WEEKDAYS,
 )
 from .entity import async_call_api
@@ -48,7 +47,7 @@ SWITCH_SCHEMA = probatio.Schema(
         probatio.Required(ATTR_TIME): cv.time,
         probatio.Required(ATTR_TEMPERATURE): probatio.All(
             probatio.Coerce(float),
-            probatio.Range(min=MIN_TEMPERATURE, max=MAX_TEMPERATURE),
+            probatio.In(SETPOINTS),
         ),
     }
 )

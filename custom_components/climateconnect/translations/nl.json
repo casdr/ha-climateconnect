@@ -202,7 +202,7 @@
         },
         "schedule": {
           "name": "Schema",
-          "description": "Per weekdag (monday tot en met sunday) een lijst met schakelmomenten, elk met een tijd en een watertemperatuur in °C. Weggelaten dagen hebben geen schakelmomenten."
+          "description": "Per weekdag (monday tot en met sunday) een lijst met schakelmomenten, elk met een tijd en een watertemperatuur van 55, 60, 65, 70 of 75 °C. Weggelaten dagen hebben geen schakelmomenten."
         }
       }
     },

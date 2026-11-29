@@ -202,7 +202,7 @@
         },
         "schedule": {
           "name": "Schedule",
-          "description": "Per weekday (monday to sunday) a list of switch moments, each with a time and a water temperature in °C. Days left out have no switch moments."
+          "description": "Per weekday (monday to sunday) a list of switch moments, each with a time and a water temperature of 55, 60, 65, 70 or 75 °C. Days left out have no switch moments."
         }
       }
     },

@@ -404,18 +404,21 @@ async def test_schedule_actions(
 async def test_schedule_action_validation(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """Out-of-range temperatures and unknown devices are refused."""
+    """Temperatures the app does not offer and unknown devices are refused."""
     await setup(hass, config_entry)
-    with pytest.raises(Exception, match="temperature"):
-        await hass.services.async_call(
-            DOMAIN,
-            "set_schedule",
-            {
-                "device_id": device_id(hass),
-                "schedule": {"monday": [{"time": "06:30", "temperature": 95}]},
-            },
-            blocking=True,
-        )
+    for temperature in (50, 62, 95):
+        with pytest.raises(Exception, match="temperature"):
+            await hass.services.async_call(
+                DOMAIN,
+                "set_schedule",
+                {
+                    "device_id": device_id(hass),
+                    "schedule": {
+                        "monday": [{"time": "06:30", "temperature": temperature}]
+                    },
+                },
+                blocking=True,
+            )
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             DOMAIN,
